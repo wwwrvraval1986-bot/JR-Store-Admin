@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Amazon Special Offers</title>
+    <style>
+        /* General Styles & Variables */
+        :root {
+            --bg-dark: #0B0F14;
+            --text-dark: #E8EEF6;
+            --primary-teal: #00A8A8;
+            --highlight-yellow: #FFD814;
+            --border-dark: #1E232A;
+            --card-dark: #161A21;
+            --shadow-color: rgba(0, 168, 168, 0.2);
+            --font-family: 'Inter', system-ui, -apple-system, Roboto, sans-serif;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-dark);
+            color: var(--text-dark);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            transition: background-color 0.3s;
+        }
+
+        /* Login Form */
+        #login-section {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 400px;
+            background-color: var(--card-dark);
+            padding: 40px;
+            border-radius: 18px;
+            border: 1px solid var(--border-dark);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+
+        #login-section h1 {
+            color: var(--primary-teal);
+            margin-bottom: 24px;
+            font-weight: 800;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #a0aec0;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-dark);
+            background-color: var(--bg-dark);
+            color: var(--text-dark);
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--primary-teal);
+            box-shadow: 0 0 0 3px var(--shadow-color);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            background-color: var(--primary-teal);
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        /* Dashboard */
+        #dashboard-section {
+            display: none;
+            width: 100%;
+            max-width: 1200px;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .dashboard-header h1 {
+            color: var(--primary-teal);
+            font-weight: 800;
+        }
+        
+        #logout-btn {
+            background: #2D3748;
+            color: var(--text-dark);
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 1px solid var(--border-dark);
+            transition: background 0.2s;
+        }
+        
+        #logout-btn:hover {
+            background: #4A5568;
+        }
+
+        .management-section {
+            background-color: var(--card-dark);
+            padding: 30px;
+            border-radius: 18px;
+            margin-bottom: 30px;
+            border: 1px solid var(--border-dark);
+        }
+        
+        .management-section h2 {
+            margin-top: 0;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-dark);
+            padding-bottom: 10px;
+        }
+
+        .form-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .form-container input {
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-dark);
+            background-color: var(--bg-dark);
+            color: var(--text-dark);
+            font-size: 16px;
+        }
+
+        .form-container button {
+            background-color: var(--primary-teal);
+            align-self: flex-start;
+            width: auto;
+            padding: 10px 20px;
+        }
+        
+        .item-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        
+        .item-card {
+            background-color: var(--bg-dark);
+            border-radius: 12px;
+            padding: 15px;
+            border: 1px solid var(--border-dark);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.1);
+        }
+        
+        .item-card img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .item-card p {
+            margin: 4px 0;
+            word-break: break-all;
+        }
+
+        .item-actions {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .item-actions button {
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .edit-btn { background-color: #2b6cb0; color: white; }
+        .delete-btn { background-color: #c53030; color: white; }
+        .edit-btn:hover, .delete-btn:hover { opacity: 0.8; }
+
+        /* Toast Notifications */
+        #toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9999;
+        }
+
+        .toast {
+            background-color: var(--card-dark);
+            color: var(--text-dark);
+            padding: 15px 25px;
+            border-radius: 8px;
+            margin-top: 10px;
+            border-left: 5px solid;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            opacity: 0;
+            transform: translateX(100%);
+            animation: slideIn 0.5s forwards;
+        }
+        
+        .toast.success { border-color: #38A169; }
+        .toast.error { border-color: #E53E3E; }
+        
+        @keyframes slideIn {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            body { padding: 10px; }
+            #login-section, .management-section { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Login Section -->
+    <div id="login-section">
+        <h1>Admin Login</h1>
+        <div class="input-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" required>
+        </div>
+        <div class="input-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" required>
+        </div>
+        <button id="login-btn" class="btn">Login</button>
+    </div>
+
+    <!-- Dashboard Section -->
+    <div id="dashboard-section">
+        <div class="dashboard-header">
+            <h1>Admin Dashboard</h1>
+            <button id="logout-btn">Logout</button>
+        </div>
+
+        <!-- Product Management -->
+        <div class="management-section">
+            <h2>Manage Products</h2>
+            <div class="form-container">
+                <input type="hidden" id="product-id">
+                <input type="text" id="product-name" placeholder="Product Name" required>
+                <input type="url" id="product-image-url" placeholder="Product Image URL" required>
+                <input type="text" id="product-button-label" placeholder="Button Label (e.g., Buy Now)" required>
+                <input type="url" id="product-button-url" placeholder="Button URL (Amazon Link)" required>
+                <button id="add-product-btn" class="btn">Add Product</button>
+                <button id="update-product-btn" class="btn" style="display: none;">Update Product</button>
+            </div>
+            <div id="product-list" class="item-list"></div>
+        </div>
+
+        <!-- Slider Management -->
+        <div class="management-section">
+            <h2>Manage Sliders</h2>
+            <div class="form-container">
+                <input type="hidden" id="slider-id">
+                <input type="url" id="slider-image-url" placeholder="Slider Image URL" required>
+                <input type="url" id="slider-redirect-url" placeholder="Redirect URL" required>
+                <button id="add-slider-btn" class="btn">Add Slider</button>
+                <button id="update-slider-btn" class="btn" style="display: none;">Update Slider</button>
+            </div>
+            <div id="slider-list" class="item-list"></div>
+        </div>
+    </div>
+    
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+    <script>
+        // --- Firebase Configuration ---
+        // IMPORTANT: Replace with your own Firebase project configuration
+        const firebaseConfig = {
+  apiKey: "AIzaSyDyWBnNUR4PYQasFa-UqZc4cLlTFWY_eE4",
+  authDomain: "ecommerce-5b87f.firebaseapp.com",
+  databaseURL: "https://ecommerce-5b87f-default-rtdb.firebaseio.com",
+  projectId: "ecommerce-5b87f",
+  storageBucket: "ecommerce-5b87f.firebasestorage.app",
+  messagingSenderId: "475902204379",
+  appId: "1:475902204379:web:485df700c552500ff7affe",
+  measurementId: "G-PW8GDXLJXP"
+};
+        
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const database = firebase.database();
+
+        // --- DOM Elements ---
+        const loginSection = document.getElementById('login-section');
+        const dashboardSection = document.getElementById('dashboard-section');
+        
+        // --- Toast Notifications ---
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        // --- Authentication ---
+        const loginBtn = document.getElementById('login-btn');
+        const logoutBtn = document.getElementById('logout-btn');
+        
+        auth.onAuthStateChanged(user => {
+            if (user) {
+                loginSection.style.display = 'none';
+                dashboardSection.style.display = 'block';
+                loadProducts();
+                loadSliders();
+            } else {
+                loginSection.style.display = 'flex';
+                dashboardSection.style.display = 'none';
+            }
+        });
+
+        loginBtn.addEventListener('click', () => {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            if (!email || !password) {
+                showToast('Please enter email and password.', 'error');
+                return;
+            }
+            auth.signInWithEmailAndPassword(email, password)
+                .catch(error => showToast(error.message, 'error'));
+        });
+
+        logoutBtn.addEventListener('click', () => auth.signOut());
+
+        // --- Product Management ---
+        const productsRef = database.ref('products');
+        const addProductBtn = document.getElementById('add-product-btn');
+        const updateProductBtn = document.getElementById('update-product-btn');
+        const productList = document.getElementById('product-list');
+
+        addProductBtn.addEventListener('click', () => {
+            const name = document.getElementById('product-name').value;
+            const image = document.getElementById('product-image-url').value;
+            const buttonText = document.getElementById('product-button-label').value;
+            const buttonUrl = document.getElementById('product-button-url').value;
+            
+            if (!name || !image || !buttonText || !buttonUrl) {
+                showToast('All product fields are required.', 'error');
+                return;
+            }
+
+            productsRef.push({ name, image, buttonText, buttonUrl })
+                .then(() => {
+                    showToast('Product added successfully!');
+                    clearProductForm();
+                })
+                .catch(err => showToast(err.message, 'error'));
+        });
+        
+        updateProductBtn.addEventListener('click', () => {
+            const id = document.getElementById('product-id').value;
+            const name = document.getElementById('product-name').value;
+            const image = document.getElementById('product-image-url').value;
+            const buttonText = document.getElementById('product-button-label').value;
+            const buttonUrl = document.getElementById('product-button-url').value;
+
+            productsRef.child(id).update({ name, image, buttonText, buttonUrl })
+                 .then(() => {
+                    showToast('Product updated successfully!');
+                    clearProductForm();
+                })
+                .catch(err => showToast(err.message, 'error'));
+        });
+
+        function loadProducts() {
+            productsRef.on('value', snapshot => {
+                productList.innerHTML = '';
+                snapshot.forEach(childSnapshot => {
+                    const product = childSnapshot.val();
+                    const productId = childSnapshot.key;
+                    
+                    const card = document.createElement('div');
+                    card.className = 'item-card';
+                    card.innerHTML = `
+                        <img src="${product.image}" alt="${product.name}">
+                        <p><strong>${product.name}</strong></p>
+                        <p>${product.buttonText}</p>
+                        <div class="item-actions">
+                            <button class="edit-btn" onclick="editProduct('${productId}', '${product.name}', '${product.image}', '${product.buttonText}', '${product.buttonUrl}')">Edit</button>
+                            <button class="delete-btn" onclick="deleteProduct('${productId}')">Delete</button>
+                        </div>
+                    `;
+                    productList.appendChild(card);
+                });
+            });
+        }
+        
+        window.editProduct = (id, name, image, buttonText, buttonUrl) => {
+            document.getElementById('product-id').value = id;
+            document.getElementById('product-name').value = name;
+            document.getElementById('product-image-url').value = image;
+            document.getElementById('product-button-label').value = buttonText;
+            document.getElementById('product-button-url').value = buttonUrl;
+            
+            addProductBtn.style.display = 'none';
+            updateProductBtn.style.display = 'block';
+        };
+
+        window.deleteProduct = (id) => {
+            if (confirm('Are you sure you want to delete this product?')) {
+                productsRef.child(id).remove()
+                    .then(() => showToast('Product deleted.'))
+                    .catch(err => showToast(err.message, 'error'));
+            }
+        };
+        
+        function clearProductForm() {
+            document.getElementById('product-id').value = '';
+            document.getElementById('product-name').value = '';
+            document.getElementById('product-image-url').value = '';
+            document.getElementById('product-button-label').value = '';
+            document.getElementById('product-button-url').value = '';
+            addProductBtn.style.display = 'block';
+            updateProductBtn.style.display = 'none';
+        }
+
+        // --- Slider Management ---
+        const slidersRef = database.ref('slider');
+        const addSliderBtn = document.getElementById('add-slider-btn');
+        const updateSliderBtn = document.getElementById('update-slider-btn');
+        const sliderList = document.getElementById('slider-list');
+        
+        addSliderBtn.addEventListener('click', () => {
+            const image = document.getElementById('slider-image-url').value;
+            const url = document.getElementById('slider-redirect-url').value;
+
+            if (!image || !url) {
+                showToast('All slider fields are required.', 'error');
+                return;
+            }
+
+            slidersRef.push({ image, url })
+                .then(() => {
+                    showToast('Slider added successfully!');
+                    clearSliderForm();
+                })
+                .catch(err => showToast(err.message, 'error'));
+        });
+        
+        updateSliderBtn.addEventListener('click', () => {
+            const id = document.getElementById('slider-id').value;
+            const image = document.getElementById('slider-image-url').value;
+            const url = document.getElementById('slider-redirect-url').value;
+            
+            slidersRef.child(id).update({ image, url })
+                .then(() => {
+                    showToast('Slider updated successfully!');
+                    clearSliderForm();
+                })
+                .catch(err => showToast(err.message, 'error'));
+        });
+        
+        function loadSliders() {
+            slidersRef.on('value', snapshot => {
+                sliderList.innerHTML = '';
+                snapshot.forEach(childSnapshot => {
+                    const slider = childSnapshot.val();
+                    const sliderId = childSnapshot.key;
+                    
+                    const card = document.createElement('div');
+                    card.className = 'item-card';
+                    card.innerHTML = `
+                        <img src="${slider.image}" alt="Slider Image">
+                        <div class="item-actions">
+                            <button class="edit-btn" onclick="editSlider('${sliderId}', '${slider.image}', '${slider.url}')">Edit</button>
+                            <button class="delete-btn" onclick="deleteSlider('${sliderId}')">Delete</button>
+                        </div>
+                    `;
+                    sliderList.appendChild(card);
+                });
+            });
+        }
+        
+        window.editSlider = (id, image, url) => {
+            document.getElementById('slider-id').value = id;
+            document.getElementById('slider-image-url').value = image;
+            document.getElementById('slider-redirect-url').value = url;
+            
+            addSliderBtn.style.display = 'none';
+            updateSliderBtn.style.display = 'block';
+        };
+
+        window.deleteSlider = (id) => {
+            if (confirm('Are you sure you want to delete this slider?')) {
+                slidersRef.child(id).remove()
+                    .then(() => showToast('Slider deleted.'))
+                    .catch(err => showToast(err.message, 'error'));
+            }
+        };
+        
+        function clearSliderForm() {
+            document.getElementById('slider-id').value = '';
+            document.getElementById('slider-image-url').value = '';
+            document.getElementById('slider-redirect-url').value = '';
+            addSliderBtn.style.display = 'block';
+            updateSliderBtn.style.display = 'none';
+        }
+    </script>
+
+</body>
+</html>
